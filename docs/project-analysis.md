@@ -18,16 +18,16 @@
 
 ### 1. 导航骨架
 
-[src/navigation/AppNavigator.tsx](src/navigation/AppNavigator.tsx) 已搭好完整结构：
+[src/navigation/AppNavigator.tsx](../src/navigation/AppNavigator.tsx) 已搭好完整结构：
 
 - 根 Stack：`MainTabs` / `SearchFlight` / `FlightResults` / `FlightDetail`
 - 底部 4 个 Tab：Home、Flights、My Trips、Profile
 - 路由参数类型 `RootStackParamList`、`BottomTabParamList` 已定义
-- [navigationRef.ts](src/navigation/navigationRef.ts) 支持在 React 外（通知回调）导航
+- [navigationRef.ts](../src/navigation/navigationRef.ts) 支持在 React 外（通知回调）导航
 
 ### 2. 首页（唯一真正做完的页面）
 
-[HomeScreen.tsx](src/screens/HomeScreen.tsx)：
+[HomeScreen.tsx](../src/screens/HomeScreen.tsx)：
 
 - 出发/到达城市展示、交换按钮
 - 乘客数 +、日期选择（`@react-native-community/datetimepicker`，用的是 v9 新 API `onValueChange`）
@@ -37,7 +37,7 @@
 
 ### 3. 通知体系
 
-[src/services/notificationService.ts](src/services/notificationService.ts) + [useNotifications.ts](src/hooks/useNotifications.ts)：
+[src/services/notificationService.ts](../src/services/notificationService.ts) + [useNotifications.ts](../src/hooks/useNotifications.ts)：
 
 - 前台通知展示策略（banner / list / sound / badge）
 - Android 通知渠道创建（`IMPORTANCE.MAX`）
@@ -45,13 +45,13 @@
 - 本地通知：`scheduleNotificationAsync({ trigger: null })` 立即发送
 - 远程推送：向 `exp.host` 发请求（需要有效 token）
 - 点击通知回调里根据 `data.screen` 做**深链跳转**
-- [ProfileScreen.tsx](src/screens/ProfileScreen.tsx) 提供两个按钮做测试入口
+- [ProfileScreen.tsx](../src/screens/ProfileScreen.tsx) 提供两个按钮做测试入口
 
 ### 4. 其他
 
-- [TabIcon.tsx](src/components/TabIcon.tsx)：Ionicons + 类型约束
-- [NotificationButton.tsx](src/components/NotificationButton.tsx)：通用按钮
-- [App.tsx](App.tsx)：SafeAreaProvider + GestureHandlerRootView + 通知监听
+- [TabIcon.tsx](../src/components/TabIcon.tsx)：Ionicons + 类型约束
+- [NotificationButton.tsx](../src/components/NotificationButton.tsx)：通用按钮
+- [App.tsx](../App.tsx)：SafeAreaProvider + GestureHandlerRootView + 通知监听
 - 单测仅有一个"能渲染"的冒烟测试
 
 ---
@@ -60,11 +60,11 @@
 
 | 页面                                                                            | 状态                               |
 | ------------------------------------------------------------------------------- | ---------------------------------- |
-| [SearchFlightScreen.tsx](src/screens/SearchFlightScreen.tsx)                    | 只有一行文字，首页按钮点进来是空白 |
-| [FlightResultsScreen.tsx](src/screens/Flights/FlightResultsScreen.tsx)          | 占位                               |
-| [FlightDetailScreen.tsx](src/screens/Flights/FlightDetailScreen.tsx)            | 占位                               |
-| [FlightListScreen.tsx](src/screens/Flights/FlightListScreen.tsx)（Flights Tab） | 占位                               |
-| [MyTripsScreen.tsx](src/screens/MyTripsScreen.tsx)                              | 占位                               |
+| [SearchFlightScreen.tsx](../src/screens/SearchFlightScreen.tsx)                    | 只有一行文字，首页按钮点进来是空白 |
+| [FlightResultsScreen.tsx](../src/screens/Flights/FlightResultsScreen.tsx)          | 占位                               |
+| [FlightDetailScreen.tsx](../src/screens/Flights/FlightDetailScreen.tsx)            | 占位                               |
+| [FlightListScreen.tsx](../src/screens/Flights/FlightListScreen.tsx)（Flights Tab） | 占位                               |
+| [MyTripsScreen.tsx](../src/screens/MyTripsScreen.tsx)                              | 占位                               |
 
 也就是说：**搜索航班 → 结果列表 → 详情 → 加入行程** 这条核心链路尚未实现；通知是唯一做完整的"高级功能"。
 
@@ -74,23 +74,23 @@
 
 ### ① 组件名不一致（当前会直接红屏，优先级最高）
 
-- [app.json](app.json) 已改成 `"name": "goFlight"`（未提交），`index.js` 用它注册组件；
-- 但 [MainActivity.kt:16](android/app/src/main/java/com/rn_cli_demo/MainActivity.kt#L16) 仍返回 `"RN_Cli_Demo"`；
-- iOS [SceneDelegate.swift:32](ios/RN_Cli_Demo/SceneDelegate.swift#L32) 用的也是 `"RN_Cli_Demo"`。
+- [app.json](../app.json) 已改成 `"name": "goFlight"`（未提交），`index.js` 用它注册组件；
+- 但 [MainActivity.kt:16](../android/app/src/main/java/com/rn_cli_demo/MainActivity.kt#L16) 仍返回 `"RN_Cli_Demo"`；
+- iOS [SceneDelegate.swift:32](../ios/RN_Cli_Demo/SceneDelegate.swift#L32) 用的也是 `"RN_Cli_Demo"`。
 
 → JS 注册的是 `goFlight`，原生要的是 `RN_Cli_Demo`，跑起来会提示 "Application RN_Cli_Demo has not been registered"。**二选一统一**：要么把 app.json 的 name 改回去，要么把两端 `getMainComponentName()` / `startReactNative(withModuleName:)` 改成 `goFlight`。
 
 ### ② 包名三处不一致
 
-[android/app/build.gradle:86-88](android/app/build.gradle#L86-L88)：`namespace com.goFlight`、`applicationId com.king.demo`；源码在 `java/com/rn_cli_demo/` 但 package 是 `com.goFlight`；`google-services.json` 里是 `com.king.demo`。建议全部收敛为一个（例如 `com.goflight.app`），否则以后接 SDK、上架、签名都会踩坑。
+[android/app/build.gradle:86-88](../android/app/build.gradle#L86-L88)：`namespace com.goFlight`、`applicationId com.king.demo`；源码在 `java/com/rn_cli_demo/` 但 package 是 `com.goFlight`；`google-services.json` 里是 `com.king.demo`。建议全部收敛为一个（例如 `com.goflight.app`），否则以后接 SDK、上架、签名都会踩坑。
 
 ### ③ `google-services.json` 已被加入工作区但未忽略
 
-[.gitignore](.gitignore) 里没有它。这个文件含 API Key，**不要提交**，加上 `android/app/google-services.json`。另外目前项目里并没有用 Firebase，`com.google.gms.google-services` 插件可以考虑移除。
+[.gitignore](../.gitignore) 里没有它。这个文件含 API Key，**不要提交**，加上 `android/app/google-services.json`。另外目前项目里并没有用 Firebase，`com.google.gms.google-services` 插件可以考虑移除。
 
 ### ④ 通知点击跳转对嵌套 Tab 无效
 
-[ProfileScreen.tsx:15](src/screens/ProfileScreen.tsx#L15) 传 `{ screen: 'MyTripsTab' }`，而 `navigationRef` 挂在根 Stack 上；根 Stack 没有 `MyTripsTab` 这个路由，action 会 unhandled。正确写法：
+[ProfileScreen.tsx:15](../src/screens/ProfileScreen.tsx#L15) 传 `{ screen: 'MyTripsTab' }`，而 `navigationRef` 挂在根 Stack 上；根 Stack 没有 `MyTripsTab` 这个路由，action 会 unhandled。正确写法：
 
 ```ts
 { screen: 'MainTabs', params: { screen: 'MyTripsTab' } }
@@ -100,7 +100,7 @@
 
 `registerForPushNotificationsAsync()` 未被 await，且 `getExpoPushTokenAsync` 在模拟器/无 Google 服务/网络异常时会 reject，造成未捕获 Promise。建议 `try/catch`，把"申请权限"从 App 启动时改到用户点击时（体验更好，Android 13+ 也更合规）。
 
-> 补充：iOS 的 [SceneDelegate.swift](ios/RN_Cli_Demo/SceneDelegate.swift) 直接 `new RCTReactNativeFactory`，绕过了 `ExpoReactNativeFactory`，iOS 上 Expo 模块（含 expo-notifications）很可能没有正确注册。你在 Windows 上验证不了，建议之后在 Mac 上确认，必要时改为继承 `ExpoReactNativeFactoryDelegate`。
+> 补充：iOS 的 [SceneDelegate.swift](../ios/RN_Cli_Demo/SceneDelegate.swift) 直接 `new RCTReactNativeFactory`，绕过了 `ExpoReactNativeFactory`，iOS 上 Expo 模块（含 expo-notifications）很可能没有正确注册。你在 Windows 上验证不了，建议之后在 Mac 上确认，必要时改为继承 `ExpoReactNativeFactoryDelegate`。
 
 ---
 
@@ -119,7 +119,7 @@
 
 1. 跑 `adb logcat` 看 expo-notifications 的日志，确认通知渠道创建成功；
 2. 打开 `android/build/generated/autolinking/autolinking.json`，对照 `settings.gradle` 的 expo autolinking，理解哪些库是"自动链接"进来的；
-3. 在 [notificationservice.ts](src/services/notificationService.ts) 里加一行原生日志，用 Metro + logcat 双向验证；
+3. 在 [notificationservice.ts](../src/services/notificationService.ts) 里加一行原生日志，用 Metro + logcat 双向验证；
 4. 验证通知点击跳转（先修好 ④）。
 
 **学习点**：autolinking 机制、`MainApplication` 里 `PackageList` 的作用、Expo 模块与 RN 模块两套链接体系的区别。
@@ -143,7 +143,7 @@ export interface Spec extends TurboModule {
 }
 ```
 
-原生侧在 [android/app/src/main/java/com/goFlight/](android/app/src/main/java/com/goFlight/) 下新建包，用 Kotlin 实现 `getConstants`、`Settings.Global.AIRPLANE_MODE_ON`、`Vibrator`。
+原生侧在 [android/app/src/main/java/com/goFlight/](../android/app/src/main/java/com/goFlight/) 下新建包，用 Kotlin 实现 `getConstants`、`Settings.Global.AIRPLANE_MODE_ON`、`Vibrator`。
 
 **学习点**：
 
@@ -230,7 +230,7 @@ export interface Spec extends TurboModule {
 
 ## 七、顺手可改的小问题
 
-- [HomeScreen.tsx](src/screens/HomeScreen.tsx)：`setPassenger(() => passenger + 1)` 应改成 `setPassenger(p => p + 1)`，避免快速点击丢计数。
+- [HomeScreen.tsx](../src/screens/HomeScreen.tsx)：`setPassenger(() => passenger + 1)` 应改成 `setPassenger(p => p + 1)`，避免快速点击丢计数。
 - 日期选择在 iOS 上 `show` 的显隐逻辑与 Android 不同，建议按平台拆分逻辑（或抽 `useDatePicker` Hook）。
 - 路由类型没有用起来：`RootStackParamList` 定义了但页面里用 `ParamListBase` + `as never`，练手时可以顺便改成 `useNavigation<NativeStackNavigationProp<RootStackParamList>>()`，通知深链也能获得类型安全。
 - Reanimated/Worklets 已装但完全没用到，阶段 2 的离线横幅正好用上，验证 babel 插件链路是否正常。
