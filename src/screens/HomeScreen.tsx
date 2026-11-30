@@ -71,6 +71,10 @@ export default function HomeScreen() {
     navigation.navigate('SearchFlight' as never);
   };
 
+  const onFlightdetail = () => {
+    navigation.navigate('FlightsTab' as never);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={true}>
@@ -160,14 +164,16 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Popular Destinations</Text>
 
           {destinations.map(item => (
-            <View key={item.city} style={styles.destinationCard}>
-              <View>
-                <Text style={styles.city}>{item.city}</Text>
-                <Text style={styles.country}>{item.country}</Text>
-              </View>
+            <Pressable onPress={onFlightdetail} key={item.city}>
+              <View key={item.city} style={styles.destinationCard}>
+                <View>
+                  <Text style={styles.city}>{item.city}</Text>
+                  <Text style={styles.country}>{item.country}</Text>
+                </View>
 
-              <Text style={styles.price}>From {item.price}</Text>
-            </View>
+                <Text style={styles.price}>From {item.price}</Text>
+              </View>
+            </Pressable>
           ))}
         </View>
       </ScrollView>
@@ -276,16 +282,17 @@ const styles = StyleSheet.create({
   },
 
   swapButton: {
-    backgroundColor: '#e3e3e3',
-    width: '30%',
-    padding: 16,
+    backgroundColor: '#e5f0f6',
+    width: '20%',
+    padding: 8,
     borderRadius: 10,
     alignItems: 'center',
     alignSelf: 'center',
     marginBottom: 12,
   },
+
   swapButtonText: {
-    color: '#FFFFFF',
+    color: '#31b2ee',
     fontSize: 16,
     fontWeight: 'bold',
   },

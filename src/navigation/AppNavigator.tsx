@@ -1,5 +1,6 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { View, Button, Text, StyleSheet, Pressable } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 // 页面引入
 import HomeScreen from '../screens/HomeScreen';
@@ -33,7 +34,31 @@ const Bottom = createBottomTabNavigator<BottomTabParamList>();
 
 function BottomTabNavigator() {
   return (
-    <Bottom.Navigator screenOptions={{ headerTitleAlign: 'center' }}>
+    <Bottom.Navigator
+      screenOptions={({ navigation }) => ({
+        headerTitleAlign: 'center',
+        headerStyle: {
+          backgroundColor: '#1981ef',
+          padding: 8,
+        },
+        headerTintColor: '#fff',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+        headerLeftContainerStyle: { marginLeft: 12 },
+        headerLeft: () => (
+          <View style={styles.buttonLeft}>
+            <Pressable
+              style={styles.buttonBack}
+              title="back"
+              onPress={() => navigation.goBack()}
+            >
+              <Text>Back</Text>
+            </Pressable>
+          </View>
+        ),
+      })}
+    >
       <Bottom.Screen
         name="HomeTab"
         component={HomeScreen}
@@ -49,13 +74,23 @@ function BottomTabNavigator() {
       <Bottom.Screen
         name="FlightsTab"
         component={FlightListScreen}
-        options={{
-          title: 'Flight List',
+        options={({ navigation }) => ({
+          title: 'Flights',
           tabBarLabel: 'Flights',
           tabBarIcon: ({ focused, color, size }) => (
             <TabIcon name="airplane" focused={focused} />
           ),
-        }}
+          headerRight: props => {
+            <View style={styles.buttonLeft}>
+              <Pressable
+                style={styles.buttonBack}
+                onPress={() => navigation.goBack()}
+              >
+                <Text>Right</Text>
+              </Pressable>
+            </View>;
+          },
+        })}
       />
       <Bottom.Screen
         name="MyTripsTab"
@@ -114,3 +149,13 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  buttonLeft: { marginLeft: 8 },
+  buttonBack: {
+    borderRadius: 12,
+    padding: 6,
+    backgroundColor: '#c5f3fd',
+    color: 'white',
+  },
+});
