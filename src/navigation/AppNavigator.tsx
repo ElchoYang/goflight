@@ -1,4 +1,5 @@
 import { View, Button, Text, StyleSheet, Pressable } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -45,17 +46,14 @@ function BottomTabNavigator() {
         headerTitleStyle: {
           fontWeight: 'bold',
         },
-        headerLeftContainerStyle: { marginLeft: 12 },
+        headerLeftContainerStyle: { paddingLeft: 12 },
         headerLeft: () => (
-          <View style={styles.buttonLeft}>
-            <Pressable
-              style={styles.buttonBack}
-              title="back"
-              onPress={() => navigation.goBack()}
-            >
-              <Text>Back</Text>
-            </Pressable>
-          </View>
+          <Pressable
+            style={styles.buttonBack}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons name="arrow-back" color="#4F8EF7" />
+          </Pressable>
         ),
       })}
     >
@@ -80,16 +78,17 @@ function BottomTabNavigator() {
           tabBarIcon: ({ focused, color, size }) => (
             <TabIcon name="airplane" focused={focused} />
           ),
-          headerRight: props => {
+          headerRightContainerStyle: { paddingRight: 8 },
+          headerRight: props => (
             <View style={styles.buttonLeft}>
               <Pressable
                 style={styles.buttonBack}
                 onPress={() => navigation.goBack()}
               >
-                <Text>Right</Text>
+                <Ionicons name="apps-outline" color="#4F8EF7" />
               </Pressable>
-            </View>;
-          },
+            </View>
+          ),
         })}
       />
       <Bottom.Screen
