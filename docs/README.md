@@ -11,10 +11,11 @@
 | [build/ios-build-checklist.md](build/ios-build-checklist.md) | iOS 构建修复清单：Xcode 切换、CocoaPods、Gatekeeper、target 命名对齐 | 换 Mac、iOS 构建失败时 |
 | [push/notification-test-checklist.md](push/notification-test-checklist.md) | 推送测试清单：支持矩阵、通用前置、Android/iOS 分步验证 | 调试通知、验证 pushToken 上报时 |
 | [backend/mysql-docker.md](backend/mysql-docker.md) | 本地 MySQL（Docker）的连接参数、常用操作、备份、账号说明 | 起数据库、连不上库、要备份时 |
+| [local-services.md](local-services.md) | 四个本地服务的端口对照、状态检查、启停命令、验证与踩坑 | 不知道什么在跑、要关服务、改完代码该重启哪个 |
 
 ## 三件套怎么起
 
-按顺序开三个终端。
+按顺序开三个终端。看状态、要停服务、改完代码该重启哪个，见 [local-services.md](local-services.md)。
 
 **1）数据库（Docker，已设为开机自启）**
 
