@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../services/notificationService';
-import { navigate } from '../navigation/navigationRef';
+import { navigate, navigateFromExternal } from '../navigation/navigationRef';
 
 export function useNotifications() {
   const notificationListener = useRef<Notifications.EventSubscription | null>(
@@ -26,8 +26,8 @@ export function useNotifications() {
         const data = response.notification.request.content.data;
 
         // 根据通知带的数据跳转到对应页面
-        if (data?.screen) {
-          navigate(data.screen as string, data.params);
+        if (typeof data?.screen === 'string') {
+          navigateFromExternal(data.screen as string, data.params);
         }
       });
 

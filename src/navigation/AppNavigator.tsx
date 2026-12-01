@@ -15,23 +15,8 @@ import FlightDetailScreen from '../screens/Flights/FlightDetailScreen';
 import { TabIcon } from '../components/TabIcon';
 import { navigationRef } from './navigationRef';
 import { Flight } from '../data/flights';
+import { RootStackParamList, BottomTabParamList } from './types';
 
-// 1. 定义路由参数类型
-export type BottomTabParamList = {
-  HomeTab: undefined;
-  FlightsTab: undefined;
-  MyTripsTab: undefined;
-  ProfileTab: undefined;
-};
-
-export type RootStackParamList = {
-  MainTabs: undefined;
-  SearchFlight: undefined;
-  FlightResults: { searchParams?: any };
-  FlightDetail: {
-    flight: Flight;
-  };
-};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Bottom = createBottomTabNavigator<BottomTabParamList>();
