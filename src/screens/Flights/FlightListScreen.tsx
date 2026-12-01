@@ -11,7 +11,9 @@ export default function FlightListScreen() {
   const handleSelect = (flight: Flight) => {
     console.log('Selected flight:', flight);
 
-    navigation.navigate('FlightDetail', flight, '');
+    navigation.navigate('FlightDetail', {
+      flight: flight,
+    });
   };
 
   return (

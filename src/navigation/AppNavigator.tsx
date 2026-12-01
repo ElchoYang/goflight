@@ -14,6 +14,7 @@ import FlightDetailScreen from '../screens/Flights/FlightDetailScreen';
 
 import { TabIcon } from '../components/TabIcon';
 import { navigationRef } from './navigationRef';
+import { Flight } from '../data/flights';
 
 // 1. 定义路由参数类型
 export type BottomTabParamList = {
@@ -27,7 +28,9 @@ export type RootStackParamList = {
   MainTabs: undefined;
   SearchFlight: undefined;
   FlightResults: { searchParams?: any };
-  FlightDetail: { flightId: string };
+  FlightDetail: {
+    flight: Flight;
+  };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -83,7 +86,7 @@ function BottomTabNavigator() {
             <View style={styles.buttonLeft}>
               <Pressable
                 style={styles.buttonBack}
-                onPress={() => navigation.goBack()}
+                onPress={() => navigation.navigate('FlightsTab')}
               >
                 <Ionicons name="apps-outline" color="#4F8EF7" />
               </Pressable>
