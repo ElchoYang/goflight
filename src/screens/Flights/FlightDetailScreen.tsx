@@ -5,40 +5,40 @@ import { View, Text, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from '../../navigation/types';
-
+import { flights } from '../../data/flights';
 type Props = NativeStackScreenProps<RootStackParamList, 'FlightDetail'>;
 
 const FlightDetailScreen = ({ route }: Props) => {
   // 获取上一个页面传递的航班对象
-  const { flight } = route.params;
-
+  const id = route.params.id;
+  const flight = flights.find(f => f.id === id);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Flight Details</Text>
 
       <View style={styles.card}>
-        <Text style={styles.airline}>{flight.airline}</Text>
+        <Text style={styles.airline}>{flight?.airline}</Text>
 
-        <Text style={styles.flightNo}>{flight.flightNo}</Text>
+        <Text style={styles.flightNo}>{flight?.flightNo}</Text>
 
         <View style={styles.route}>
           <View>
-            <Text style={styles.time}>{flight.departure}</Text>
+            <Text style={styles.time}>{flight?.departure}</Text>
             <Text>Shenzhen (SZX)</Text>
           </View>
 
           <View>
-            <Text style={styles.duration}>{flight.duration}</Text>
+            <Text style={styles.duration}>{flight?.duration}</Text>
             <Text>Direct Flight</Text>
           </View>
 
           <View>
-            <Text style={styles.time}>{flight.arrival}</Text>
+            <Text style={styles.time}>{flight?.arrival}</Text>
             <Text>Tokyo (NRT)</Text>
           </View>
         </View>
 
-        <Text style={styles.price}>${flight.price}</Text>
+        <Text style={styles.price}>${flight?.price}</Text>
       </View>
     </View>
   );

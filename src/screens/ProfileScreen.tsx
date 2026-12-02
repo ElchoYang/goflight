@@ -25,7 +25,7 @@ export default function ProfileScreen() {
     await scheduleFlightNotification(
       '✈️ Flight Booking Confirmed!',
       'Your flight from Shenzhen to Tokyo is confirmed.',
-      { screen: 'MyTripsTab' }, // 点击后会自动跳转到 MyTripsScreen
+      { screen: 'MyTrips' }, // 点击后会自动跳转到 MyTripsScreen
     );
   };
 
@@ -34,7 +34,10 @@ export default function ProfileScreen() {
     try {
       await PushNotification();
     } catch (error) {
-      console.warn('[push] 调用后端发送失败:', (error as Error)?.message ?? error);
+      console.warn(
+        '[push] 调用后端发送失败:',
+        (error as Error)?.message ?? error,
+      );
     }
   };
 

@@ -60,7 +60,10 @@ export async function registerForPushNotificationsAsync() {
       await syncDeviceToken(token);
     }
   } catch (error) {
-    console.warn('[push] 获取远程推送 token 失败（模拟器或未配置 APNs 时属正常）:', error);
+    console.warn(
+      '[push] 获取远程推送 token 失败（模拟器或未配置 APNs 时属正常）:',
+      error,
+    );
     token = null;
   }
 
@@ -110,7 +113,9 @@ export async function PushNotification() {
   console.log('stored token in PushNotification:', token);
 
   if (!token) {
-    console.warn('[push] 还没拿到 token，先调用 registerForPushNotificationsAsync 申请');
+    console.warn(
+      '[push] 还没拿到 token，先调用 registerForPushNotificationsAsync 申请',
+    );
     return;
   }
 
@@ -125,7 +130,7 @@ export async function PushNotification() {
         deviceId,
         title: 'Test - sent from a device!',
         body: 'This is a test!',
-        data: { screen: 'MyTripsTab' },
+        data: { screen: 'MyTrips' },
       }),
     },
   );

@@ -1,25 +1,24 @@
 import { Flight } from '../data/flights';
-
+import { NavigatorScreenParams } from '@react-navigation/native';
 export type SearchParams = {
   from: string;
   to: string;
   date: string;
   passengers: number;
-}
+};
 
 export type BottomTabParamList = {
-  HomeTab: undefined;
-  FlightsTab: undefined;
-  MyTripsTab: undefined;
-  ProfileTab: undefined;
+  Home: undefined;
+  FlightList: undefined;
+  MyTrips: undefined;
+  Profile: undefined;
 };
 
 export type RootStackParamList = {
-  MainTabs: undefined;
+  MainTabs: NavigatorScreenParams<BottomTabParamList>;
   SearchFlight: undefined;
   FlightResults: { searchParams?: SearchParams };
-  FlightDetail: {    flight: Flight;};
+  FlightDetail: { id: string };
 };
 
 export type AppParamList = RootStackParamList & BottomTabParamList;
- 

@@ -68,11 +68,11 @@ export default function HomeScreen() {
 
   const onSearchFlights = ({}) => {
     // Jump to Search Flight pages
-    navigation.navigate('SearchFlight' as never);
+    navigation.navigate('SearchFlight');
   };
 
   const onFlightdetail = () => {
-    navigation.navigate('FlightsTab' as never);
+    navigation.navigate('FlightList');
   };
 
   return (
