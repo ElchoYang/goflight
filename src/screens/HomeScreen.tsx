@@ -1,6 +1,7 @@
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import DateTimePicker, {
   DateTimePickerChangeEvent,
 } from '@react-native-community/datetimepicker';
@@ -85,7 +86,16 @@ export default function HomeScreen() {
             <Text style={styles.subtitle}>Your Journey, Our Priority</Text>
           </View>
 
-          <Text style={styles.avatar}>👤</Text>
+          <View style={styles.headerActions}>
+            <Pressable
+              style={styles.scanButton}
+              onPress={() => navigation.navigate('Camera')}
+              accessibilityLabel="Open camera"
+            >
+              <Ionicons name="camera-outline" size={22} color="#123B70" />
+            </Pressable>
+            <Text style={styles.avatar}>👤</Text>
+          </View>
         </View>
 
         {/* Welcome */}
@@ -208,6 +218,21 @@ const styles = StyleSheet.create({
 
   avatar: {
     fontSize: 28,
+  },
+
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  scanButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F0F4F8',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   welcome: {

@@ -1,4 +1,5 @@
 import { View, Pressable, StyleSheet } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TabIcon } from '../components/TabIcon';

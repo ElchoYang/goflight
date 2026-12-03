@@ -5,6 +5,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import SearchFlightScreen from '../screens/SearchFlightScreen';
 import FlightResultsScreen from '../screens/Flights/FlightResultsScreen';
 import FlightDetailScreen from '../screens/Flights/FlightDetailScreen';
+import CameraScreen from '../screens/Camera/CameraScreen';
+import BoardingPassScannerScreen from '../screens/Camera/BoardingPassScannerScreen';
 
 import { navigationRef } from './navigationRef';
 import { RootStackParamList } from './types';
@@ -38,6 +40,24 @@ export default function AppNavigator() {
           name="FlightDetail"
           component={FlightDetailScreen}
           options={{ title: 'Flight Details' }}
+        />
+        <Stack.Screen
+          name="Camera"
+          component={CameraScreen}
+          options={{
+            headerShown: false,
+            presentation: 'fullScreenModal',
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="BoardingPassScanner"
+          component={BoardingPassScannerScreen}
+          options={{
+            headerShown: false,
+            presentation: 'fullScreenModal',
+            animation: 'slide_from_bottom',
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

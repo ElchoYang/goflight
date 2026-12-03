@@ -19,6 +19,8 @@ export type RootStackParamList = {
   SearchFlight: undefined;
   FlightResults: { searchParams?: SearchParams };
   FlightDetail: { id: string };
+  Camera: undefined;
+  BoardingPassScanner: undefined;
 };
 
 export type AppParamList = RootStackParamList & BottomTabParamList;
