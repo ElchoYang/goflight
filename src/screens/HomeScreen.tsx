@@ -1,6 +1,13 @@
-import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
+import {
+  ScrollView,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import DateTimePicker, {
   DateTimePickerChangeEvent,
@@ -10,6 +17,8 @@ import {
   ParamListBase,
   useNavigation,
 } from '@react-navigation/native';
+import { Airport, airports, airportLabel } from '../data/airports';
+import AirportPickerModal from '../components/AirportPickerModal';
 
 const destinations = [
   {
@@ -34,42 +43,58 @@ const destinations = [
   },
 ];
 
+function formatDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
 
-  const [fromCity, setFromCity] = useState('Shenzhen (SZX)');
-  const [toCity, setToCity] = useState('Tokyo (NRT)');
+  const [from, setFrom] = useState<Airport>(airports[0]); // SZX
+  const [to, setTo] = useState<Airport>(airports[5]); // NRT
   const [passenger, setPassenger] = useState(1);
   const [date, setDate] = useState(new Date());
-  const [show, setShow] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState<'from' | 'to' | null>(null);
+
   const swapLocations = () => {
-    const temp = fromCity;
-
-    setFromCity(toCity);
-    setToCity(temp);
+    setFrom(to);
+    setTo(from);
   };
 
-  const addPassenger = () => {
-    setPassenger(() => passenger + 1);
+  const changePassenger = (delta: number) => {
+    setPassenger(prev => Math.min(9, Math.max(1, prev + delta)));
   };
 
-  const showMode = () => {
-    setShow(true);
-  };
-  // 当用户更改日期或点击确认/取消时触发
   const onChangeDepartureDate = (
-    event: DateTimePickerChangeEvent,
-    selectedDate: Date,
+    _event: DateTimePickerChangeEvent,
+    selectedDate?: Date,
   ) => {
     const currentDate = selectedDate || date;
-    // Android 上点击关闭后需要隐藏组件
-    setShow(false);
+    setShowDatePicker(false);
     setDate(currentDate);
   };
 
-  const onSearchFlights = ({}) => {
-    // Jump to Search Flight pages
-    navigation.navigate('SearchFlight');
+  const onSearchFlights = () => {
+    if (from.code === to.code) {
+      Alert.alert(
+        'Invalid Route',
+        'Departure and arrival airports must be different.',
+      );
+      return;
+    }
+
+    navigation.navigate('FlightResults', {
+      searchParams: {
+        from: from.code,
+        to: to.code,
+        date: formatDate(date),
+        passengers: passenger,
+      },
+    });
   };
 
   const onFlightdetail = () => {
@@ -110,57 +135,78 @@ export default function HomeScreen() {
         <View style={styles.searchCard}>
           <Text style={styles.cardTitle}>Book Your Flight</Text>
 
-          <View style={styles.locationBox}>
+          {/* FROM clickable */}
+          <Pressable
+            style={styles.locationBox}
+            onPress={() => setPickerTarget('from')}
+          >
             <Text style={styles.label}>FROM</Text>
-            <Text style={styles.location}>{fromCity}</Text>
-          </View>
+            <Text style={styles.location}>{airportLabel(from)}</Text>
+            <Text style={styles.airportSub}>{from.name}</Text>
+          </Pressable>
 
           <View>
-            <Pressable
-              style={styles.swapButton}
-              onPress={() => swapLocations()}
-            >
-              <Text style={styles.swapButtonText}>⇄</Text>
+            <Pressable style={styles.swapButton} onPress={swapLocations}>
+              <Ionicons name="swap-vertical" size={20} color="#31b2ee" />
             </Pressable>
           </View>
 
-          <View style={styles.locationBox}>
+          {/* TO clickable */}
+          <Pressable
+            style={styles.locationBox}
+            onPress={() => setPickerTarget('to')}
+          >
             <Text style={styles.label}>TO</Text>
-            <Text style={styles.location}>{toCity}</Text>
-          </View>
+            <Text style={styles.location}>{airportLabel(to)}</Text>
+            <Text style={styles.airportSub}>{to.name}</Text>
+          </Pressable>
 
           <View style={styles.detailsRow}>
             <View>
               <Text style={styles.label}>DEPARTURE</Text>
-              <Pressable onPress={showMode}>
-                <Text style={styles.detail}>{date.toLocaleDateString()}</Text>
+              <Pressable onPress={() => setShowDatePicker(true)}>
+                <Text style={styles.detail}>{formatDate(date)}</Text>
               </Pressable>
-              {show && (
+              {showDatePicker && (
                 <DateTimePicker
                   testID="dateTimePicker"
                   value={date}
-                  mode="date" // 可选: 'date' | 'time' | 'datetime'
-                  display="default" // 可选: 'default' | 'spinner' | 'calendar' | 'clock'
+                  mode="date"
+                  display="default"
+                  minimumDate={new Date()}
                   onValueChange={onChangeDepartureDate}
+                  onDismiss={() => setShowDatePicker(false)}
                 />
               )}
             </View>
 
             <View>
-              <Text style={styles.label}>
-                PASSENGERS
+              <Text style={styles.label}>PASSENGERS</Text>
+              <View style={styles.passengerControls}>
                 <Pressable
-                  style={({ pressed }) =>
-                    pressed
-                      ? [styles.addPassengerView, styles.pressedItem]
-                      : styles.addPassengerView
-                  }
-                  onPress={addPassenger}
+                  style={[
+                    styles.stepBtn,
+                    passenger <= 1 && styles.stepBtnDisabled,
+                  ]}
+                  onPress={() => changePassenger(-1)}
+                  disabled={passenger <= 1}
                 >
-                  <Text style={styles.addPassengerText}>+</Text>
+                  <Text style={styles.stepBtnText}>-</Text>
                 </Pressable>
-              </Text>
-              <Text style={styles.detail}>{passenger} Adult</Text>
+                <Text style={styles.detail}>
+                  {passenger} {passenger === 1 ? 'Adult' : 'Adults'}
+                </Text>
+                <Pressable
+                  style={[
+                    styles.stepBtn,
+                    passenger >= 9 && styles.stepBtnDisabled,
+                  ]}
+                  onPress={() => changePassenger(1)}
+                  disabled={passenger >= 9}
+                >
+                  <Text style={styles.stepBtnText}>+</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
 
@@ -175,7 +221,7 @@ export default function HomeScreen() {
 
           {destinations.map(item => (
             <Pressable onPress={onFlightdetail} key={item.city}>
-              <View key={item.city} style={styles.destinationCard}>
+              <View style={styles.destinationCard}>
                 <View>
                   <Text style={styles.city}>{item.city}</Text>
                   <Text style={styles.country}>{item.country}</Text>
@@ -187,6 +233,22 @@ export default function HomeScreen() {
           ))}
         </View>
       </ScrollView>
+
+      {/* Airport Picker Modal with Search & Location */}
+      <AirportPickerModal
+        visible={pickerTarget !== null}
+        target={pickerTarget}
+        selectedAirport={pickerTarget === 'from' ? from : to}
+        onSelect={airport => {
+          if (pickerTarget === 'from') {
+            setFrom(airport);
+          } else if (pickerTarget === 'to') {
+            setTo(airport);
+          }
+          setPickerTarget(null);
+        }}
+        onClose={() => setPickerTarget(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -271,27 +333,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#F4F6FA',
     padding: 14,
     borderRadius: 10,
-    marginBottom: 12,
+    marginBottom: 10,
   },
 
   label: {
     fontSize: 11,
     color: '#888',
     marginBottom: 6,
-  },
-
-  addPassengerView: {
-    marginTop: 12,
-  },
-  addPassengerText: {
-    paddingHorizontal: 6,
-    fontSize: 22,
+    fontWeight: '600',
   },
 
   location: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: 'bold',
     color: '#172B4D',
+  },
+
+  airportSub: {
+    fontSize: 12,
+    color: '#829AB1',
+    marginTop: 2,
   },
 
   detailsRow: {
@@ -306,20 +367,42 @@ const styles = StyleSheet.create({
     color: '#172B4D',
   },
 
-  swapButton: {
-    backgroundColor: '#e5f0f6',
-    width: '20%',
-    padding: 8,
-    borderRadius: 10,
+  passengerControls: {
+    flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'center',
-    marginBottom: 12,
+    gap: 8,
+    marginTop: 2,
   },
 
-  swapButtonText: {
-    color: '#31b2ee',
+  stepBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#F0F4F8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  stepBtnDisabled: {
+    opacity: 0.4,
+  },
+
+  stepBtnText: {
     fontSize: 16,
     fontWeight: 'bold',
+    color: '#123B70',
+  },
+
+  swapButton: {
+    backgroundColor: '#E3F2FD',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginTop: -2,
+    marginBottom: 8,
   },
 
   searchButton: {
@@ -372,9 +455,5 @@ const styles = StyleSheet.create({
   price: {
     color: '#E58A25',
     fontWeight: 'bold',
-  },
-
-  pressedItem: {
-    opacity: 0.5,
   },
 });

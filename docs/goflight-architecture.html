@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>goFlight 整体架构图</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --card: #ffffff;
+    --line: #e5e7eb;
+    --entry: #0f172a;
+    --nav: #1d4ed8;
+    --screen: #0ea5e9;
+    --comp: #06b6d4;
+    --service: #f59e0b;
+    --data: #94a3b8;
+    --native: #8b5cf6;
+    --ext: #10b981;
+    --done: #16a34a;
+    --todo: #d97706;
+    --fix: #dc2626;
+    --plan: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    padding-bottom: 48px;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.96);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  header.topbar .brand { font-size: 18px; font-weight: 700; }
+  header.topbar .sub { color: #cbd5e1; font-size: 13px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px; }
+  h1 { font-size: 26px; margin: 4px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+  section { margin-bottom: 34px; }
+  .sec-title {
+    font-size: 19px; font-weight: 700; margin: 0 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sec-title::before { content: ""; width: 6px; height: 20px; background: var(--nav); border-radius: 3px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 16px; font-size: 13px;
+  }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.done { background: var(--done); }
+  .dot.todo { background: var(--todo); }
+  .dot.fix { background: var(--fix); }
+  .dot.plan { background: var(--plan); }
+
+  .layer { display: flex; gap: 14px; align-items: stretch; margin-bottom: 0; }
+  .layer + .flow-arrow { text-align: center; color: #9ca3af; font-size: 18px; margin: 2px 0 6px; }
+  .layer-label {
+    flex: 0 0 128px;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 12px; border-radius: 12px; color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .layer-cards {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--nav);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .card .t { font-weight: 700; font-size: 14px; display: block; }
+  .card .d { color: var(--muted); font-size: 12px; display: block; margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    color: #fff; margin-left: 6px; vertical-align: 1px; font-weight: 600;
+  }
+  .badge.done { background: var(--done); }
+  .badge.todo { background: var(--todo); }
+  .badge.fix { background: var(--fix); }
+  .badge.plan { background: var(--plan); }
+
+  /* 各层主题色 */
+  .entry .layer-label { background: var(--entry); }
+  .entry .card { border-left-color: var(--entry); }
+  .nav .layer-label { background: var(--nav); }
+  .nav .card { border-left-color: var(--nav); }
+  .screen .layer-label { background: var(--screen); }
+  .screen .card { border-left-color: var(--screen); }
+  .comp .layer-label { background: var(--comp); }
+  .comp .card { border-left-color: var(--comp); }
+  .service .layer-label { background: var(--service); }
+  .service .card { border-left-color: var(--service); }
+  .data .layer-label { background: var(--data); }
+  .data .card { border-left-color: var(--data); }
+  .native .layer-label { background: var(--native); }
+  .native .card { border-left-color: var(--native); }
+  .ext .layer-label { background: var(--ext); }
+  .ext .card { border-left-color: var(--ext); }
+
+  .flow {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .flow h3 { margin: 0 0 10px; font-size: 15px; }
+  .flow-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px;
+  }
+  .chip {
+    background: #f1f5f9; border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-weight: 600; white-space: nowrap;
+  }
+  .chip.native { background: #ede9fe; border-color: #ddd6fe; color: #6d28d9; }
+  .chip.service { background: #fef3c7; border-color: #fde68a; color: #b45309; }
+  .chip.ext { background: #d1fae5; border-color: #a7f3d0; color: #047857; }
+  .arr { color: #94a3b8; font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .layer { flex-direction: column; } .layer-label { flex: 0 0 auto; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .panel h3 { margin: 0 0 10px; font-size: 15px; }
+  ul.tight { margin: 0; padding-left: 18px; }
+  ul.tight li { margin-bottom: 7px; font-size: 13px; }
+  .ok { color: var(--done); font-weight: 700; }
+  .warn { color: var(--todo); font-weight: 700; }
+  .err { color: var(--fix); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .foot { color: #9ca3af; font-size: 12px; margin-top: 26px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">✈ goFlight</span>
+    <span class="sub">React Native · 整体架构一览 · 2026-12-05</span>
+  </header>
+
+  <div class="wrap">
+    <h1>goFlight App 整体架构</h1>
+    <p class="lead">RN 0.88.1（CLI + Expo Modules，新架构 Fabric/TurboModules）· React 19.3 · Hermes · TypeScript</p>
+
+    <div class="legend">
+      <span class="item"><span class="dot done"></span>已实现</span>
+      <span class="item"><span class="dot todo"></span>占位 / 空壳</span>
+      <span class="item"><span class="dot fix"></span>待修问题</span>
+      <span class="item"><span class="dot plan"></span>规划 / 未用</span>
+    </div>
+
+    <!-- 分层架构 -->
+    <section>
+      <div class="sec-title">分层架构</div>
+
+      <div class="layer entry">
+        <div class="layer-label"><span>入口</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">App.tsx</span><span class="d">SafeAreaProvider + GestureHandlerRootView + 启用通知监听</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer nav">
+        <div class="layer-label"><span>导航</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">AppNavigator</span><span class="d">Root Stack（Native Stack）</span></div>
+          <div class="card"><span class="t">BottomTabNavigator</span><span class="d">Home / Flights / My Trips / Profile</span></div>
+          <div class="card"><span class="t">navigationRef</span><span class="d">React 外导航（通知点击深链）</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer screen">
+        <div class="layer-label"><span>页面 Screens</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">HomeScreen<span class="badge done">完成</span></span><span class="d">搜索 UI、热门目的地、日期/乘客数、相机入口</span></div>
+          <div class="card"><span class="t">SearchFlightScreen<span class="badge todo">空壳</span></span><span class="d">仅一行占位文字</span></div>
+          <div class="card"><span class="t">FlightResultsScreen<span class="badge todo">空壳</span></span><span class="d">占位组件</span></div>
+          <div class="card"><span class="t">FlightListScreen<span class="badge done">完成</span></span><span class="d">静态航班列表（本地数据）</span></div>
+          <div class="card"><span class="t">FlightDetailScreen<span class="badge done">完成</span></span><span class="d">静态航班详情</span></div>
+          <div class="card"><span class="t">MyTripsScreen<span class="badge done">完成</span></span><span class="d">空态 + 拍照入口</span></div>
+          <div class="card"><span class="t">ProfileScreen<span class="badge done">完成</span></span><span class="d">设备 ID / Token / 通知测试按钮</span></div>
+          <div class="card"><span class="t">CameraScreen<span class="badge done">完成</span></span><span class="d">拍照、前后摄、闪光灯、权限门禁</span></div>
+          <div class="card"><span class="t">BoardingPassScannerScreen<span class="badge done">完成</span></span><span class="d">登机牌扫码（QR/PDF417/Code128/Aztec）</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer comp">
+        <div class="layer-label"><span>组件 / Hooks</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">FlightCard</span><span class="d">航班卡片</span></div>
+          <div class="card"><span class="t">TabIcon</span><span class="d">Ionicons + 类型约束</span></div>
+          <div class="card"><span class="t">NotificationButton</span><span class="d">通用按钮</span></div>
+          <div class="card"><span class="t">CameraPermissionGate</span><span class="d">相机权限门禁 UI</span></div>
+          <div class="card"><span class="t">ScanOverlay</span><span class="d">扫码取景框 + 扫描动画</span></div>
+          <div class="card"><span class="t">useNotifications</span><span class="d">通知监听 + 点击深链</span></div>
+          <div class="card"><span class="t">useCameraAccess</span><span class="d">相机权限状态机</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer service">
+        <div class="layer-label"><span>服务层</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">notificationService</span><span class="d">权限/渠道/Token/本地通知/上报</span></div>
+          <div class="card"><span class="t">apiClient</span><span class="d">APIKey→JWT 缓存、401 自动重试</span></div>
+          <div class="card"><span class="t">deviceService</span><span class="d">deviceId 生成/持久化/上报</span></div>
+          <div class="card"><span class="t">boardingPassParser</span><span class="d">条码→航班解析（JSON/URL/航班号/BCBP）</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer data">
+        <div class="layer-label"><span>数据 / 配置</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">flights.ts</span><span class="d">4 条静态航班（Mock 数据）</span></div>
+          <div class="card"><span class="t">config/api.ts</span><span class="d">API_BASE_URL 按平台、API_KEY</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer native">
+        <div class="layer-label"><span>原生 SDK</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">expo-camera</span><span class="d">相机 + 条码扫描</span></div>
+          <div class="card"><span class="t">expo-notifications</span><span class="d">本地/远程通知</span></div>
+          <div class="card"><span class="t">AsyncStorage</span><span class="d">本地持久化</span></div>
+          <div class="card"><span class="t">datetimepicker</span><span class="d">日期选择</span></div>
+          <div class="card"><span class="t">vector-icons</span><span class="d">Ionicons 图标</span></div>
+          <div class="card"><span class="t">reanimated / gesture-handler<span class="badge plan">未用</span></span><span class="d">已安装，尚未接入</span></div>
+          <div class="card"><span class="t">safe-area / screens</span><span class="d">布局与导航</span></div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+
+      <div class="layer ext">
+        <div class="layer-label"><span>外部 / 后端</span></div>
+        <div class="layer-cards">
+          <div class="card"><span class="t">goFlightAPI</span><span class="d">Spring Boot + Swagger + JWT</span></div>
+          <div class="card"><span class="t">MySQL</span><span class="d">Docker 容器 goflight-mysql</span></div>
+          <div class="card"><span class="t">Expo Push Service</span><span class="d">exp.host → APNs / FCM</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功能链路 -->
+    <section>
+      <div class="sec-title">五条功能链路</div>
+
+      <div class="flow">
+        <h3>① 通知推送（已跑通）</h3>
+        <div class="flow-row">
+          <span class="chip">App 启动</span><span class="arr">→</span>
+          <span class="chip native">expo-notifications 申请权限</span><span class="arr">→</span>
+          <span class="chip native">获取 Expo Push Token</span><span class="arr">→</span>
+          <span class="chip service">POST /api/devices 落库</span><span class="arr">→</span>
+          <span class="chip ext">后端 /api/push/test</span><span class="arr">→</span>
+          <span class="chip ext">exp.host → APNs/FCM</span><span class="arr">→</span>
+          <span class="chip">手机通知 → 点击深链跳转</span>
+        </div>
+      </div>
+
+      <div class="flow">
+        <h3>② 相机拍照（已跑通）</h3>
+        <div class="flow-row">
+          <span class="chip">CameraScreen</span><span class="arr">→</span>
+          <span class="chip native">useCameraAccess 权限门禁</span><span class="arr">→</span>
+          <span class="chip native">CameraView.takePictureAsync</span><span class="arr">→</span>
+          <span class="chip">预览 / 重拍 / 使用照片</span>
+        </div>
+      </div>
+
+      <div class="flow">
+        <h3>③ 登机牌扫码（已跑通）</h3>
+        <div class="flow-row">
+          <span class="chip">BoardingPassScannerScreen</span><span class="arr">→</span>
+          <span class="chip native">onBarcodeScanned</span><span class="arr">→</span>
+          <span class="chip service">boardingPassParser</span><span class="arr">→</span>
+          <span class="chip">匹配 flights → 跳转 FlightDetail</span>
+        </div>
+      </div>
+
+      <div class="flow">
+        <h3>④ 航班查询（核心链路断在中间）</h3>
+        <div class="flow-row">
+          <span class="chip">Home 搜索</span><span class="arr">→</span>
+          <span class="chip" style="background:#fef3c7;border-color:#fde68a;color:#b45309;">SearchFlight（空壳）</span><span class="arr">→</span>
+          <span class="chip" style="background:#fef3c7;border-color:#fde68a;color:#b45309;">FlightResults（空壳）</span>
+        </div>
+        <div class="flow-row" style="margin-top:8px;">
+          <span class="chip">Flights Tab</span><span class="arr">→</span>
+          <span class="chip">FlightList（静态）</span><span class="arr">→</span>
+          <span class="chip">FlightDetail（静态）</span>
+        </div>
+      </div>
+
+      <div class="flow">
+        <h3>⑤ API 认证（已跑通）</h3>
+        <div class="flow-row">
+          <span class="chip service">apiClient</span><span class="arr">→</span>
+          <span class="chip">POST /api/auth/token（apiKey）</span><span class="arr">→</span>
+          <span class="chip service">JWT 本地缓存</span><span class="arr">→</span>
+          <span class="chip">Bearer 请求 · 401 自动重换 token</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 现状与待办 -->
+    <section>
+      <div class="sec-title">现状小结 · 待办</div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>✅ 已跑通</h3>
+          <ul class="tight">
+            <li>导航骨架：根 Stack + 4 个底部 Tab</li>
+            <li>首页搜索 UI（日期/乘客数/目的地/交换城市）</li>
+            <li>航班列表 / 详情（本地静态数据）</li>
+            <li>通知：本地 + 远程推送 + 点击深链 + Token 上报</li>
+            <li>相机拍照：前后摄、闪光灯、权限门禁、预览</li>
+            <li>登机牌扫码：QR / PDF417 / Code128 / Aztec → 解析航班</li>
+            <li>API 认证：apiKey 换 JWT、缓存、401 重试</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>🟡 / 🔴 待办</h3>
+          <ul class="tight">
+            <li><span class="warn">SearchFlight / FlightResults</span> 仍是空壳</li>
+            <li><span class="warn">航班数据全静态</span>，未接后端查询</li>
+            <li><span class="err">包名不一致</span>：namespace `com.goFlight` vs applicationId `com.king.demo`</li>
+            <li><span class="err">google-services.json</span> 未 ignore，含敏感信息；Firebase 插件未用到</li>
+            <li><span class="err">通知点击深链</span>：`screen:'MyTrips'` 不是根路由，跳不到嵌套 Tab</li>
+            <li><span class="warn">权限申请在 App 启动即弹</span>，建议改用户主动触发</li>
+            <li><span class="warn">reanimated / gesture-handler</span> 已装未用</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>🛠 原生练手方向（由浅入深）</h3>
+          <ul class="tight">
+            <li><span class="ok">阶段 1</span>：写第一个 TurboModule（FlightDevice 设备信息）</li>
+            <li><span class="ok">阶段 2</span>：原生事件（飞行模式 / 网络变化监听）</li>
+            <li><span class="ok">阶段 3</span>：Fabric 原生组件（登机牌二维码 View）</li>
+            <li><span class="ok">阶段 4</span>：系统能力（Widget / 通知 Action / DeepLink / 前台服务 / 安全存储）</li>
+            <li><span class="muted">阶段 5</span>：iOS 侧（Swift 同名模块、Live Activity）</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>📦 技术栈速览</h3>
+          <ul class="tight">
+            <li>React Native 0.88.1 · React 19.3 · TypeScript</li>
+            <li>Expo Modules（expo ~58.0.0，经 install-expo-modules 接入）</li>
+            <li>React Navigation 7（native-stack + bottom-tabs）</li>
+            <li>expo-camera · expo-notifications · AsyncStorage · datetimepicker</li>
+            <li>reanimated · gesture-handler · safe-area · screens · vector-icons</li>
+            <li>后端：goFlightAPI（Spring Boot）+ MySQL（Docker）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">数据来源：goflight 项目源码与 docs/ 分析稿 · 状态按 2026-12-05 代码实测标注</p>
+  </div>
+</body>
+</html>

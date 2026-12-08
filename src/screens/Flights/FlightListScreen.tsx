@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { flights, Flight } from '../../data/flights';
 import FlightCard from '../../components/FlightCard';
 import { useNavigation } from '@react-navigation/native';
@@ -19,10 +19,12 @@ export default function FlightListScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>Available Flights</Text>
 
-      <Text style={styles.route}>Shenzhen (SZX) → Tokyo (NRT)</Text>
+      <Text style={styles.route}>
+        {flights.length} flights available across all routes
+      </Text>
 
       <FlatList
-        data={flights}
+        data={[...flights].sort((a, b) => a.price - b.price)}
         renderItem={({ item }) => (
           <FlightCard flight={item} onSelect={() => handleSelect(item)} />
         )}
